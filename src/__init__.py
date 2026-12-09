@@ -1,0 +1,1 @@
+"""Depot Night implementation package."""
