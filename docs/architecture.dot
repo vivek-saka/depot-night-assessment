@@ -1,0 +1,19 @@
+digraph DepotNight {
+graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.45", ranksep="0.65", fontname="Arial", label="Depot Night — Production Architecture (600 depots)", labelloc=t, fontsize=20];
+  node [shape=box, style="rounded,filled", fillcolor="#eef4ff", color="#5277a5", fontname="Arial", fontsize=10, margin="0.14,0.10"];
+  edge [color="#64748b", arrowsize=0.7, fontname="Arial", fontsize=9];
+  inputs [label="Depot CSV / APIs\nTasks • Bays • Scenarios"];
+  ingest [label="Ingestion & Validation\nSchema • Dedup • Audit"];
+dep_engine [label="Dependency Engine\nSCC • Status • DAG"];
+  timing [label="Timing Engine\nCritical path • Slack"];
+  queue [shape=cylinder, fillcolor="#f1f5f9", label="Per-depot work queue\n600 isolated partitions"];
+  scheduler [label="Scheduling Workers\nHeuristics • Bay calendars"];
+  store [shape=cylinder, fillcolor="#f1f5f9", label="Versioned Plan Store\nTransactional reservations"];
+  api [label="Supervisor API / UI\nReview • Approve • Edit"];
+  telemetry [label="Charger / Bay Telemetry\nHeartbeat • Power • Progress"];
+  monitor [label="Failure Detection\nAlert • Quarantine • Retry"];
+  inputs -> ingest -> dep_engine -> timing -> queue -> scheduler -> store -> api;
+  telemetry -> monitor -> queue;
+  api -> queue [label="versioned change / re-plan"];
+  store -> api [label="published plan"];
+}
